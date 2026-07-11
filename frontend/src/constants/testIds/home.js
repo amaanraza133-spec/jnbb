@@ -1,6 +1,2 @@
-// Test IDs for the home / landing feature. Naming follows the directive
-// in ./auth.js (keys camelCase, values kebab-case `<feature>-<element>`).
-
-export const HOME = {
-	emergentLink: 'home-emergent-link',
-};
+// Home page test ids re-exported from index.
+export { HOME } from "./index";
