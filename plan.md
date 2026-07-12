@@ -46,6 +46,27 @@ Frontend (18 files):
 - **Backend: 38/38 endpoints passed (100%)** — iteration_1.json
 - **Frontend: 16/16 user stories passed (100%)** — iteration_2.json
 
+### Phase 3 — Feedback Learning Loop ✅ COMPLETE (15/15 backend tests passed)
+Added a like/dislike feedback loop for AI training/tuning:
+- **User-facing:** After any generated look (in TryOn Studio + Gallery cards), user
+  sees 👍 / 👎 buttons. Clicking opens a dialog with 3–5 predefined tags
+  (checkboxes) that differ per sentiment (e.g. "Face still looks like me",
+  "Style matches preset", "Face changed", "Unnatural / cartoonish") plus an
+  optional free-text description. Resubmission updates the existing feedback
+  instead of duplicating.
+- **Admin panel:** New "Feedback" tab in `/admin` with:
+  - Total / Likes / Dislikes stat cards (plus top-tag counts per sentiment)
+  - Filters: by sentiment and by category
+  - List of every feedback entry with generated image thumbnail, category,
+    preset name, tags, description, session id, timestamp, and a delete action
+- **Backend:** `Feedback` model + `db.feedback` collection + endpoints:
+  - `GET /api/feedback/options` — tag catalog
+  - `POST /api/looks/{id}/feedback` — submit / update (session-scoped)
+  - `GET /api/looks/{id}/feedback` — get your own feedback
+  - `GET /api/admin/feedback` — admin list with filters
+  - `GET /api/admin/feedback/stats` — aggregate stats
+  - `DELETE /api/admin/feedback/{id}` — admin delete
+
 ## Known Notes for User
 1. **⚠️ Emergent LLM key budget exceeded during development.** The `/api/generate`
    endpoint currently returns 502 with "Budget has been exceeded". Once user tops

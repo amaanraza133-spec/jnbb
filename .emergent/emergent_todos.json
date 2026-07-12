@@ -20,7 +20,7 @@
     "status": "completed"
   },
   {
-    "content": "Test feedback flow end-to-end via testing agent",
-    "status": "in_progress"
+    "content": "Test feedback flow end-to-end (15/15 backend tests passed)",
+    "status": "completed"
   }
 ]
