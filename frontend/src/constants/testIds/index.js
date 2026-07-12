@@ -78,6 +78,7 @@ export const ADMIN = {
   loginButton: "admin-login-button",
   tabPresets: "admin-tab-presets",
   tabSalons: "admin-tab-salons",
+  tabFeedback: "admin-tab-feedback",
   addPresetButton: "admin-add-preset-button",
   addSalonButton: "admin-add-salon-button",
   presetForm: "admin-preset-form",
@@ -92,4 +93,8 @@ export const ADMIN = {
   salonCityInput: "admin-salon-city-input",
   salonSubmit: "admin-salon-submit",
   logoutButton: "admin-logout-button",
+  feedbackFilterSentiment: "admin-feedback-filter-sentiment",
+  feedbackFilterCategory: "admin-feedback-filter-category",
+  feedbackRow: "admin-feedback-row",
+  feedbackStat: "admin-feedback-stat",
 };

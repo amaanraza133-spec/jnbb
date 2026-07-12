@@ -15,3 +15,4 @@ looks = db.looks
 presets = db.presets
 salons = db.salons
 bookings = db.bookings
+feedback = db.feedback

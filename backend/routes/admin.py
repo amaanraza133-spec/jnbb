@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 
-from db import presets, salons
+from db import feedback, presets, salons
 from models import (
     Salon,
     SalonCreate,
@@ -171,3 +171,79 @@ async def admin_delete_salon(
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Salon not found")
     return {"ok": True, "id": salon_id}
+
+
+
+# ─── Feedback (learning signal for AI training) ──────────────────────────────
+@router.get("/feedback")
+async def admin_list_feedback(
+    sentiment: str | None = None,
+    category: str | None = None,
+    x_admin_passcode: str | None = Header(default=None, alias="X-Admin-Passcode"),
+):
+    _require_admin(x_admin_passcode)
+    q: dict = {}
+    if sentiment in {"like", "dislike"}:
+        q["sentiment"] = sentiment
+    if category:
+        q["category"] = category
+    docs = await feedback.find(q, {"_id": 0}).sort("created_at", -1).to_list(500)
+    return docs
+
+
+@router.get("/feedback/stats")
+async def admin_feedback_stats(
+    x_admin_passcode: str | None = Header(default=None, alias="X-Admin-Passcode"),
+):
+    _require_admin(x_admin_passcode)
+    total = await feedback.count_documents({})
+    likes = await feedback.count_documents({"sentiment": "like"})
+    dislikes = await feedback.count_documents({"sentiment": "dislike"})
+
+    # Aggregate tag counts per sentiment
+    async def _tag_counts(sentiment: str):
+        pipe = [
+            {"$match": {"sentiment": sentiment}},
+            {"$unwind": "$tags"},
+            {"$group": {"_id": "$tags", "count": {"$sum": 1}}},
+            {"$sort": {"count": -1}},
+        ]
+        return [{"tag": d["_id"], "count": d["count"]} async for d in feedback.aggregate(pipe)]
+
+    # Aggregate feedback per category
+    per_cat_pipe = [
+        {"$group": {
+            "_id": {"category": "$category", "sentiment": "$sentiment"},
+            "count": {"$sum": 1},
+        }},
+    ]
+    per_cat_raw = [d async for d in feedback.aggregate(per_cat_pipe)]
+    per_cat: dict = {}
+    for row in per_cat_raw:
+        cat = row["_id"].get("category") or "unknown"
+        sent = row["_id"].get("sentiment") or "unknown"
+        per_cat.setdefault(cat, {"like": 0, "dislike": 0})
+        per_cat[cat][sent] = row["count"]
+
+    return {
+        "total": total,
+        "likes": likes,
+        "dislikes": dislikes,
+        "tag_counts": {
+            "like": await _tag_counts("like"),
+            "dislike": await _tag_counts("dislike"),
+        },
+        "per_category": per_cat,
+    }
+
+
+@router.delete("/feedback/{feedback_id}")
+async def admin_delete_feedback(
+    feedback_id: str,
+    x_admin_passcode: str | None = Header(default=None, alias="X-Admin-Passcode"),
+):
+    _require_admin(x_admin_passcode)
+    result = await feedback.delete_one({"id": feedback_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Feedback not found")
+    return {"ok": True, "id": feedback_id}

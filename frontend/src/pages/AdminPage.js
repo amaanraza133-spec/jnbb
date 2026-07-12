@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LogOut, Plus, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { LogOut, Plus, Save, ShieldCheck, ThumbsDown, ThumbsUp, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { AspectRatio } from "@/components/ui/aspect-ratio";
@@ -481,6 +481,206 @@ const SalonsAdmin = () => {
   );
 };
 
+const FeedbackAdmin = () => {
+  const [items, setItems] = useState([]);
+  const [stats, setStats] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [sentiment, setSentiment] = useState("all");
+  const [category, setCategory] = useState("all");
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const params = {};
+      if (sentiment !== "all") params.sentiment = sentiment;
+      if (category !== "all") params.category = category;
+      const [{ data: list }, { data: s }] = await Promise.all([
+        api.get("/admin/feedback", { params }),
+        api.get("/admin/feedback/stats"),
+      ]);
+      setItems(list || []);
+      setStats(s || null);
+    } catch {
+      toast.error("Failed to load feedback");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentiment, category]);
+
+  const remove = async (fb) => {
+    if (!window.confirm("Delete this feedback entry?")) return;
+    try {
+      await api.delete(`/admin/feedback/${fb.id}`);
+      setItems((prev) => prev.filter((x) => x.id !== fb.id));
+      toast.success("Deleted");
+    } catch {
+      toast.error("Failed to delete");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Stats */}
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card><CardContent className="p-4" data-testid={ADMIN.feedbackStat}>
+          <div className="text-xs uppercase tracking-widest text-muted-foreground">Total feedback</div>
+          <div className="mt-1 font-display text-3xl font-semibold">{stats?.total ?? "—"}</div>
+        </CardContent></Card>
+        <Card><CardContent className="p-4">
+          <div className="text-xs uppercase tracking-widest text-muted-foreground flex items-center gap-1">
+            <ThumbsUp className="h-3.5 w-3.5 text-[hsl(var(--olan-teal))]" /> Likes
+          </div>
+          <div className="mt-1 font-display text-3xl font-semibold text-[hsl(var(--olan-teal))]">
+            {stats?.likes ?? "—"}
+          </div>
+          {(stats?.tag_counts?.like || []).slice(0, 3).length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {stats.tag_counts.like.slice(0, 3).map((t) => (
+                <Badge key={t.tag} variant="secondary" className="font-normal text-[10px]">
+                  {t.tag.replace(/_/g, " ")} · {t.count}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </CardContent></Card>
+        <Card><CardContent className="p-4">
+          <div className="text-xs uppercase tracking-widest text-muted-foreground flex items-center gap-1">
+            <ThumbsDown className="h-3.5 w-3.5 text-destructive" /> Dislikes
+          </div>
+          <div className="mt-1 font-display text-3xl font-semibold text-destructive">
+            {stats?.dislikes ?? "—"}
+          </div>
+          {(stats?.tag_counts?.dislike || []).slice(0, 3).length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1">
+              {stats.tag_counts.dislike.slice(0, 3).map((t) => (
+                <Badge key={t.tag} variant="secondary" className="font-normal text-[10px]">
+                  {t.tag.replace(/_/g, " ")} · {t.count}
+                </Badge>
+              ))}
+            </div>
+          )}
+        </CardContent></Card>
+      </div>
+
+      {/* Filters + list */}
+      <Card>
+        <CardContent className="p-5">
+          <div className="flex items-center justify-between gap-3 flex-wrap mb-4">
+            <div>
+              <div className="font-display text-lg font-semibold">All feedback</div>
+              <p className="text-sm text-muted-foreground">
+                Latest first · use tags &amp; notes to tune style prompts.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Select value={sentiment} onValueChange={setSentiment}>
+                <SelectTrigger className="w-[150px]" data-testid={ADMIN.feedbackFilterSentiment}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All sentiments</SelectItem>
+                  <SelectItem value="like">Likes only</SelectItem>
+                  <SelectItem value="dislike">Dislikes only</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={category} onValueChange={setCategory}>
+                <SelectTrigger className="w-[170px]" data-testid={ADMIN.feedbackFilterCategory}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All categories</SelectItem>
+                  {CATEGORIES.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {loading ? (
+            <div className="space-y-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-24 rounded-xl olan-loading-shimmer" />
+              ))}
+            </div>
+          ) : items.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground text-sm">
+              No feedback yet. Users can like/dislike any generated look — it will show up here.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {items.map((f) => (
+                <div
+                  key={f.id}
+                  data-testid={ADMIN.feedbackRow}
+                  className="rounded-xl border border-border bg-card p-3 flex gap-3 items-start"
+                >
+                  {f.generated_url && (
+                    <div className="h-20 w-20 rounded-lg overflow-hidden border border-border shrink-0">
+                      <img src={toAbsoluteUrl(f.generated_url)} alt="Look" className="h-full w-full object-cover" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge
+                        className={
+                          f.sentiment === "like"
+                            ? "bg-[hsl(var(--olan-teal))] text-white border-transparent"
+                            : "bg-destructive text-white border-transparent"
+                        }
+                      >
+                        {f.sentiment === "like" ? (
+                          <><ThumbsUp className="h-3 w-3 mr-1" /> Like</>
+                        ) : (
+                          <><ThumbsDown className="h-3 w-3 mr-1" /> Dislike</>
+                        )}
+                      </Badge>
+                      {f.category && (
+                        <Badge variant="secondary" className="font-normal">
+                          {f.category.replace(/_/g, " ")}
+                        </Badge>
+                      )}
+                      {f.preset_name && (
+                        <span className="text-sm font-medium">{f.preset_name}</span>
+                      )}
+                    </div>
+                    {f.tags?.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {f.tags.map((t) => (
+                          <Badge key={t} variant="outline" className="text-[10px]">
+                            {t.replace(/_/g, " ")}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    {f.description && (
+                      <p className="mt-2 text-sm text-foreground/90 whitespace-pre-wrap">
+                        “{f.description}”
+                      </p>
+                    )}
+                    <div className="mt-1 text-[11px] text-muted-foreground">
+                      Session: <span className="font-mono">{f.session_id.slice(0, 12)}</span> ·{" "}
+                      {new Date(f.created_at).toLocaleString()}
+                    </div>
+                  </div>
+                  <Button size="sm" variant="ghost" onClick={() => remove(f)} title="Delete">
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
 const AdminPage = () => {
   const [authed, setAuthed] = useState(false);
   const [tab, setTab] = useState("presets");
@@ -523,12 +723,16 @@ const AdminPage = () => {
         <TabsList>
           <TabsTrigger value="presets" data-testid={ADMIN.tabPresets}>Style Presets</TabsTrigger>
           <TabsTrigger value="salons" data-testid={ADMIN.tabSalons}>Salons</TabsTrigger>
+          <TabsTrigger value="feedback" data-testid={ADMIN.tabFeedback}>Feedback</TabsTrigger>
         </TabsList>
         <TabsContent value="presets" className="mt-4">
           <PresetsAdmin />
         </TabsContent>
         <TabsContent value="salons" className="mt-4">
           <SalonsAdmin />
+        </TabsContent>
+        <TabsContent value="feedback" className="mt-4">
+          <FeedbackAdmin />
         </TabsContent>
       </Tabs>
     </div>

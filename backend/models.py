@@ -169,3 +169,58 @@ class BookingCreate(BaseModel):
     time: str
     notes: Optional[str] = None
     look_id: Optional[str] = None
+
+
+
+# ─── Feedback (learning signal for AI training) ──────────────────────────────
+FEEDBACK_TAGS = {
+    "like": [
+        "identity_preserved",   # my face still looks like me
+        "style_matches",        # the applied style matches the preset
+        "photorealistic",       # looks like a real photo, not fake
+        "would_book",           # I'd actually book this in real life
+    ],
+    "dislike": [
+        "face_changed",         # face/identity was altered
+        "style_wrong",          # style doesn't match what I picked
+        "unnatural",            # cartoonish or artificial-looking
+        "wrong_color_shape",    # color, tone, or shape is off
+        "poor_quality",         # blurry, low res or artifacts
+    ],
+}
+
+FEEDBACK_TAG_LABELS = {
+    "identity_preserved": "Face still looks like me",
+    "style_matches": "Style matches the preset",
+    "photorealistic": "Looks photorealistic",
+    "would_book": "I'd book this look",
+    "face_changed": "Face / identity changed",
+    "style_wrong": "Style doesn't match preset",
+    "unnatural": "Unnatural / cartoonish",
+    "wrong_color_shape": "Wrong color, tone, or shape",
+    "poor_quality": "Blurry or low quality",
+}
+
+
+class Feedback(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    session_id: str
+    look_id: str
+    sentiment: str  # 'like' | 'dislike'
+    tags: List[str] = Field(default_factory=list)
+    description: Optional[str] = None
+    # Snapshot for admin display (so we don't lose them if look deleted)
+    category: Optional[str] = None
+    preset_id: Optional[str] = None
+    preset_name: Optional[str] = None
+    generated_url: Optional[str] = None
+    source_photo_url: Optional[str] = None
+    prompt_used: Optional[str] = None
+    created_at: str = Field(default_factory=now_iso)
+
+
+class FeedbackCreate(BaseModel):
+    sentiment: str  # 'like' | 'dislike'
+    tags: List[str] = Field(default_factory=list)
+    description: Optional[str] = None

@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { GALLERY } from "@/constants/testIds";
 import { CATEGORY_LABELS, api, toAbsoluteUrl } from "@/lib/api";
+import { FeedbackControl } from "@/components/FeedbackControl";
 
 const GalleryPage = () => {
   const [looks, setLooks] = useState([]);
@@ -142,6 +143,9 @@ const GalleryPage = () => {
                   <Button size="sm" variant="ghost" onClick={() => remove(look)} data-testid={GALLERY.cardDelete}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
+                </div>
+                <div className="mt-2 pt-2 border-t border-border">
+                  <FeedbackControl lookId={look.id} compact />
                 </div>
               </div>
             </div>

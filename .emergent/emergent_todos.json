@@ -1,42 +1,26 @@
 [
   {
-    "content": "Phase 1: Get Nano Banana integration playbook",
+    "content": "Backend: Feedback model + collection + POST/GET endpoints",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Get sample test images (woman portrait, man portrait, hand)",
+    "content": "Backend: Admin feedback list + stats endpoints",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Fetch Emergent Universal LLM key",
+    "content": "Frontend: FeedbackControl (like/dislike + dialog with tags + description)",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Write combined test_core.py covering all 5 categories",
+    "content": "Frontend: Wire feedback into TryOn result + Gallery cards",
     "status": "completed"
   },
   {
-    "content": "Phase 1: Run POC test, iterate prompts until all 5 succeed",
+    "content": "Frontend: Admin Feedback tab (stats + list + filters)",
     "status": "completed"
   },
   {
-    "content": "Phase 2: Get design guidelines via design_agent",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Build backend (models, routes, seed data)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Build frontend (landing, try-on studio, gallery, salons, booking, admin)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Backend end-to-end testing (38/38 passed)",
-    "status": "completed"
-  },
-  {
-    "content": "Phase 2: Frontend end-to-end testing (16/16 user stories passed)",
-    "status": "completed"
+    "content": "Test feedback flow end-to-end via testing agent",
+    "status": "in_progress"
   }
 ]

@@ -9,6 +9,7 @@ from .looks import router as looks_router
 from .salons import router as salons_router
 from .bookings import router as bookings_router
 from .admin import router as admin_router
+from .feedback import router as feedback_router
 
 
 def register_routes(app: FastAPI) -> None:
@@ -19,4 +20,5 @@ def register_routes(app: FastAPI) -> None:
     app.include_router(looks_router, prefix="/api")
     app.include_router(salons_router, prefix="/api")
     app.include_router(bookings_router, prefix="/api")
+    app.include_router(feedback_router, prefix="/api")
     app.include_router(admin_router, prefix="/api/admin")

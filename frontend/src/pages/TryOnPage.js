@@ -13,6 +13,7 @@ import { PhotoUploader } from "@/components/PhotoUploader";
 import { PresetTile } from "@/components/PresetTile";
 import { BeforeAfterSlider } from "@/components/BeforeAfterSlider";
 import { GenerationLoader } from "@/components/GenerationLoader";
+import { FeedbackControl } from "@/components/FeedbackControl";
 import { TRYON } from "@/constants/testIds";
 import { API_BASE, CATEGORIES, api, toAbsoluteUrl } from "@/lib/api";
 
@@ -198,6 +199,14 @@ const TryOnPage = () => {
                     Style: <span className="font-medium text-foreground">{look.preset_name}</span>
                   </div>
                 )}
+
+                <div className="rounded-xl border border-border bg-card/60 p-3 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="text-xs text-muted-foreground max-w-[220px]">
+                    <div className="font-medium text-foreground">Help train the AI</div>
+                    Tell us what worked or didn&apos;t. It shapes future results.
+                  </div>
+                  <FeedbackControl lookId={look.id} />
+                </div>
               </motion.div>
             ) : photo ? (
               <div className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-sm text-muted-foreground text-center">
